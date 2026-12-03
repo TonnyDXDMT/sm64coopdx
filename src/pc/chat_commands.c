@@ -251,7 +251,21 @@ bool exec_chat_command(char* command) {
     }
 #endif
 
-    return smlua_call_chat_command_hook(command);
+      if (strcmp("/metal", command) == 0) {
+        struct MarioState* m = &gMarioStates[0];
+        if (m->flags & MARIO_METAL_CAP) {
+            m->flags &= ~MARIO_METAL_CAP;
+            m->flags |= (MARIO_NORMAL_CAP | MARIO_CAP_ON_HEAD);
+            m->capTimer = 0;
+            djui_chat_message_create("Metal Cap: OFF");
+        } else {
+            m->flags &= ~(MARIO_WING_CAP | MARIO_VANISH_CAP | MARIO_NORMAL_CAP);
+            m->flags |= (MARIO_METAL_CAP | MARIO_CAP_ON_HEAD);
+            m->capTimer = 0xFFFF;
+            djui_chat_message_create("Metal Cap: ON");
+        }
+        return true;
+}  return smlua_call_chat_command_hook(command);
 }
 
 void display_chat_commands(void) {
