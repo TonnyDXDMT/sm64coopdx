@@ -1,3 +1,5 @@
+#include "game/level_update.h"
+#include "game/mario.h"
 #include "pc/network/network.h"
 #include "pc/network/socket/socket.h"
 #include "pc/lua/smlua_hooks.h"
