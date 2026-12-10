@@ -262,7 +262,7 @@ jobs:
               run: |
                 make -j$(nproc) TOUCH_CONTROLS=1
                 chmod +x ./platform/gradlew
-                ./platform/gradlew assembleRelease
+                ./platform/gradlew assembleRelease --stacktrace
                 apksigner sign \
                   --key platform/android/key.pk8 \
                   --cert platform/android/certificate.pem \
@@ -283,7 +283,7 @@ jobs:
               run: |
                 cd ./build/us_pc
                 zip -r sm64coopdx_Android.zip sm64coopdx.apk
-            
+
             - name: Upload artifact
               uses: actions/upload-artifact@v4
               with:
