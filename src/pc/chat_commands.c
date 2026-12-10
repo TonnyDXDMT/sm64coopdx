@@ -1,3 +1,4 @@
+#include "sm64.h"
 #include "game/level_update.h"
 #include "game/mario.h"
 #include "pc/network/network.h"
