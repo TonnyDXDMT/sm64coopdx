@@ -254,7 +254,22 @@ bool exec_chat_command(char* command) {
     }
 #endif
 
-      if (strcmp("/metal", command) == 0) {
+          if (strcmp("/wing", command) == 0 || strcmp("/vanish", command) == 0) {
+        struct MarioState* m = &gMarioStates[0];
+        u32 cap = (strcmp("/wing", command) == 0) ? MARIO_WING_CAP : MARIO_VANISH_CAP;
+        if (m->flags & cap) {
+            m->flags &= ~cap;
+            m->flags |= (MARIO_NORMAL_CAP | MARIO_CAP_ON_HEAD);
+            m->capTimer = 0;
+            djui_chat_message_create("Cap: OFF");
+        } else {
+            m->flags &= ~(MARIO_WING_CAP | MARIO_VANISH_CAP | MARIO_METAL_CAP | MARIO_NORMAL_CAP);
+            m->flags |= (cap | MARIO_CAP_ON_HEAD);
+            m->capTimer = 0xFFFF;
+            djui_chat_message_create(cap == MARIO_WING_CAP ? "Wing Cap: ON" : "Vanish Cap: ON");
+        }
+        return true;
+}if (strcmp("/metal", command) == 0) {
         struct MarioState* m = &gMarioStates[0];
         if (m->flags & MARIO_METAL_CAP) {
             m->flags &= ~MARIO_METAL_CAP;
