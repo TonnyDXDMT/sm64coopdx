@@ -254,7 +254,13 @@ bool exec_chat_command(char* command) {
     }
 #endif
 
-          if (strcmp("/wing", command) == 0 || strcmp("/vanish", command) == 0) {
+              if (strcmp("/metal", command) == 0 || strcmp("/wing", command) == 0 || strcmp("/vanish", command) == 0) {
+        struct MarioState* m = &gMarioStates[0];
+        u32 cap = MARIO_METAL_CAP;
+        const char* name = "Metal";
+        if (strcmp("/wing", command) == 0) { cap = MARIO_WING_CAP; name = "Wing"; }
+        else if (strcmp("/vanish", command) == 0) { cap = MARIO_VANISH_CAP; name = "Vanish"; }
+        char msg[64];if (strcmp("/wing", command) == 0 || strcmp("/vanish", command) == 0) {
         struct MarioState* m = &gMarioStates[0];
         u32 cap = (strcmp("/wing", command) == 0) ? MARIO_WING_CAP : MARIO_VANISH_CAP;
         if (m->flags & cap) {
