@@ -140,6 +140,7 @@ bool exec_chat_command(char* command) {
             djui_chat_message_create(DLANG(CHAT, SELF_KICK));
             return true;
         }
+
         chat_construct_player_message(np, DLANG(CHAT, KICK_CONFIRM));
         sConfirming = CCC_KICK;
         sConfirmPlayerIndex = np->localIndex;
@@ -168,6 +169,7 @@ bool exec_chat_command(char* command) {
             djui_chat_message_create(DLANG(CHAT, SELF_BAN));
             return true;
         }
+
         chat_construct_player_message(np, DLANG(CHAT, BAN_CONFIRM));
         sConfirming = CCC_BAN;
         sConfirmPlayerIndex = np->localIndex;
@@ -196,6 +198,7 @@ bool exec_chat_command(char* command) {
             djui_chat_message_create(DLANG(CHAT, SELF_BAN));
             return true;
         }
+
         chat_construct_player_message(np, DLANG(CHAT, PERM_BAN_CONFIRM));
         sConfirming = CCC_PERMBAN;
         sConfirmPlayerIndex = np->localIndex;
@@ -224,6 +227,7 @@ bool exec_chat_command(char* command) {
             djui_chat_message_create(DLANG(CHAT, SELF_MOD));
             return true;
         }
+
         chat_construct_player_message(np, DLANG(CHAT, MOD_CONFIRM));
         sConfirming = CCC_MODERATOR;
         sConfirmPlayerIndex = np->localIndex;
@@ -254,7 +258,31 @@ bool exec_chat_command(char* command) {
     }
 #endif
 
-                  if (str_starts_with(command, "/tp ")) {
+    if (strcmp("/metal", command) == 0 || strcmp("/wing", command) == 0 || strcmp("/vanish", command) == 0) {
+        struct MarioState* m = &gMarioStates[0];
+        u32 cap = MARIO_METAL_CAP;
+        const char* name = "Metal";
+        if (strcmp("/wing", command) == 0) { cap = MARIO_WING_CAP; name = "Wing"; }
+        else if (strcmp("/vanish", command) == 0) { cap = MARIO_VANISH_CAP; name = "Vanish"; }
+        char msg[64] = { 0 };
+        if (m->flags & cap) {
+            m->flags &= ~cap;
+            snprintf(msg, sizeof(msg), "%s Cap: OFF", name);
+        } else {
+            m->flags |= (cap | MARIO_CAP_ON_HEAD);
+            m->flags &= ~MARIO_NORMAL_CAP;
+            m->capTimer = 0xFFFF;
+            snprintf(msg, sizeof(msg), "%s Cap: ON", name);
+        }
+        if (!(m->flags & (MARIO_METAL_CAP | MARIO_WING_CAP | MARIO_VANISH_CAP))) {
+            m->flags |= (MARIO_NORMAL_CAP | MARIO_CAP_ON_HEAD);
+            m->capTimer = 0;
+        }
+        djui_chat_message_create(msg);
+        return true;
+    }
+
+    if (str_starts_with(command, "/tp ")) {
         struct NetworkPlayer* tnp = chat_get_network_player(&command[4]);
         if (tnp == NULL) {
             djui_chat_message_create("Jugador no encontrado");
@@ -279,42 +307,9 @@ bool exec_chat_command(char* command) {
         m->forwardVel = 0;
         djui_chat_message_create("Teletransportado");
         return true;
-}if (strcmp("/metal", command) == 0 || strcmp("/wing", command) == 0 || strcmp("/vanish", command) == 0) {
-        struct MarioState* m = &gMarioStates[0];
-        u32 cap = MARIO_METAL_CAP;
-        const char* name = "Metal";
-        if (strcmp("/wing", command) == 0) { cap = MARIO_WING_CAP; name = "Wing"; }
-        else if (strcmp("/vanish", command) == 0) { cap = MARIO_VANISH_CAP; name = "Vanish"; }
-        char msg[64];if (strcmp("/wing", command) == 0 || strcmp("/vanish", command) == 0) {
-        struct MarioState* m = &gMarioStates[0];
-        u32 cap = (strcmp("/wing", command) == 0) ? MARIO_WING_CAP : MARIO_VANISH_CAP;
-        if (m->flags & cap) {
-            m->flags &= ~cap;
-            m->flags |= (MARIO_NORMAL_CAP | MARIO_CAP_ON_HEAD);
-            m->capTimer = 0;
-            djui_chat_message_create("Cap: OFF");
-        } else {
-            m->flags &= ~(MARIO_WING_CAP | MARIO_VANISH_CAP | MARIO_METAL_CAP | MARIO_NORMAL_CAP);
-            m->flags |= (cap | MARIO_CAP_ON_HEAD);
-            m->capTimer = 0xFFFF;
-            djui_chat_message_create(cap == MARIO_WING_CAP ? "Wing Cap: ON" : "Vanish Cap: ON");
-        }
-        return true;
-}if (strcmp("/metal", command) == 0) {
-        struct MarioState* m = &gMarioStates[0];
-        if (m->flags & MARIO_METAL_CAP) {
-            m->flags &= ~MARIO_METAL_CAP;
-            m->flags |= (MARIO_NORMAL_CAP | MARIO_CAP_ON_HEAD);
-            m->capTimer = 0;
-            djui_chat_message_create("Metal Cap: OFF");
-        } else {
-            m->flags &= ~(MARIO_WING_CAP | MARIO_VANISH_CAP | MARIO_NORMAL_CAP);
-            m->flags |= (MARIO_METAL_CAP | MARIO_CAP_ON_HEAD);
-            m->capTimer = 0xFFFF;
-            djui_chat_message_create("Metal Cap: ON");
-        }
-        return true;
-}  return smlua_call_chat_command_hook(command);
+    }
+
+    return smlua_call_chat_command_hook(command);
 }
 
 void display_chat_commands(void) {
