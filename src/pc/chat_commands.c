@@ -254,7 +254,32 @@ bool exec_chat_command(char* command) {
     }
 #endif
 
-              if (strcmp("/metal", command) == 0 || strcmp("/wing", command) == 0 || strcmp("/vanish", command) == 0) {
+                  if (str_starts_with(command, "/tp ")) {
+        struct NetworkPlayer* tnp = chat_get_network_player(&command[4]);
+        if (tnp == NULL) {
+            djui_chat_message_create("Jugador no encontrado");
+            return true;
+        }
+        if (tnp == &gNetworkPlayers[0]) {
+            djui_chat_message_create("Ese eres tu");
+            return true;
+        }
+        if (tnp->currLevelNum != gNetworkPlayers[0].currLevelNum || tnp->currAreaIndex != gNetworkPlayers[0].currAreaIndex) {
+            djui_chat_message_create("Ese jugador esta en otro nivel");
+            return true;
+        }
+        struct MarioState* m = &gMarioStates[0];
+        struct MarioState* tm = &gMarioStates[tnp->localIndex];
+        m->pos[0] = tm->pos[0];
+        m->pos[1] = tm->pos[1];
+        m->pos[2] = tm->pos[2];
+        m->vel[0] = 0;
+        m->vel[1] = 0;
+        m->vel[2] = 0;
+        m->forwardVel = 0;
+        djui_chat_message_create("Teletransportado");
+        return true;
+}if (strcmp("/metal", command) == 0 || strcmp("/wing", command) == 0 || strcmp("/vanish", command) == 0) {
         struct MarioState* m = &gMarioStates[0];
         u32 cap = MARIO_METAL_CAP;
         const char* name = "Metal";
