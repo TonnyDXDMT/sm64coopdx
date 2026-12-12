@@ -2063,7 +2063,8 @@ s32 execute_mario_action(UNUSED struct Object *o) {
             gMarioState->fadeWarpOpacity = np->fadeOpacity << 3;
         }
     }
-
+    { extern void chat_cheats_update(struct MarioState*); chat_cheats_update(gMarioState); }
+    
     if (gMarioState->action) {
         if (gMarioState->action != ACT_BUBBLED) {
             gMarioState->marioObj->header.gfx.node.flags &= ~GRAPH_RENDER_INVISIBLE;
